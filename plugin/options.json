@@ -1,0 +1,7 @@
+{
+  "appid": "EVDashboard",
+  "pluginname": "Page",
+  "plugintitle": "EV Dashboard",
+  "min-required-version": "v1.4.1",
+  "navigation": ["EVDashboard.qml", "ev-icon.svg", "EVs", "BeforeLevels"]
+}

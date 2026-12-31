@@ -1,0 +1,11 @@
+/dist/
+/build/
+*.gx-app
+*.rcc
+*.qrc
+*.qm
+__pycache__/
+*.py[cod]
+.DS_Store
+Thumbs.db
+.env

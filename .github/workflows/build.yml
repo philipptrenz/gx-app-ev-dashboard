@@ -1,0 +1,37 @@
+name: Build GX app
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout app sources
+        uses: actions/checkout@v4
+        with:
+          submodules: true
+          persist-credentials: false
+
+      - name: Install Qt 6 tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends qt6-base-dev-tools qt6-l10n-tools
+          echo /usr/lib/qt6/bin >> "$GITHUB_PATH"
+          echo /usr/lib/qt6/libexec >> "$GITHUB_PATH"
+
+      - name: Compile and validate GX app
+        run: python3 build.py
+
+      - name: Upload installable GX app
+        uses: actions/upload-artifact@v4
+        with:
+          name: EVDashboard-${{ github.sha }}
+          path: dist/EVDashboard.gx-app
+          if-no-files-found: error

@@ -1,0 +1,3 @@
+[submodule "ext/gui-v2"]
+	path = ext/gui-v2
+	url = https://github.com/victronenergy/gui-v2.git
