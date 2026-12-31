@@ -12,7 +12,9 @@ A general-purpose, read-only electric vehicle page for Victron GX devices runnin
 
 ## Get the app
 
-Every push to `main` triggers **Build GX app** in GitHub Actions. Open the successful workflow run under **Actions**, download the `EVDashboard-<commit>` artifact and extract GitHub's artifact ZIP. Inside is `EVDashboard.gx-app` — upload that file through the GX app manager and enable it. The EVs page appears after Overview. Manual builds can also be started using **Run workflow**.
+Download `EVDashboard.gx-app` from the latest [GitHub release](../../releases/latest), upload it through the GX app manager and enable it. The EVs page appears after Overview.
+
+Development builds: every push to `main` triggers **Build GX app** in GitHub Actions. Open the successful workflow run under **Actions**, download the `EVDashboard-<commit>` artifact and extract GitHub's artifact ZIP to get `EVDashboard.gx-app`. Manual builds can also be started using **Run workflow**.
 
 The repository targets the GX Apps preview starting with Venus OS `3.90-beta21`; check compatibility with your firmware. The public app name is EV Dashboard, with ID `EVDashboard`. It is a new identity compared with the earlier EV3GX prototype: disable/uninstall the old app before enabling this one to avoid duplicate pages.
 
@@ -39,7 +41,16 @@ The GUI-v2 submodule contains the compiler; Qt and its tools are not vendored. C
 
 ## Release versions
 
-Update `Version` in `gx-app.json` when publishing a new version. The build forwards that version to the GUI plugin compiler. Keep `AppId` and plugin name stable from this release onward for upgrade compatibility. Pushes to `main` generate CI artifacts without creating a tag or GitHub Release automatically.
+Update `Version` in `gx-app.json` when publishing a new version. The build forwards that version to the GUI plugin compiler. Keep `AppId` and plugin name stable from this release onward for upgrade compatibility.
+
+To publish a release, commit the version bump and push a matching tag:
+
+```sh
+git tag v0.1.0
+git push origin v0.1.0
+```
+
+CI builds the app, fails if the tag doesn't match `v` + `Version` from `gx-app.json`, and creates a GitHub Release with generated notes and `EVDashboard.gx-app` attached. Pushes to `main` only produce CI artifacts.
 
 ## Data mapping
 

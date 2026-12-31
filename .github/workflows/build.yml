@@ -3,6 +3,7 @@ name: Build GX app
 on:
   push:
     branches: [main]
+    tags: ['v*']
   workflow_dispatch:
 
 permissions:
@@ -18,6 +19,15 @@ jobs:
         with:
           submodules: true
           persist-credentials: false
+
+      - name: Check tag matches gx-app.json version
+        if: startsWith(github.ref, 'refs/tags/')
+        run: |
+          version=$(python3 -c "import json; print(json.load(open('gx-app.json'))['Version'])")
+          if [ "${GITHUB_REF_NAME}" != "v${version}" ]; then
+            echo "::error::Tag ${GITHUB_REF_NAME} does not match gx-app.json Version ${version} (expected v${version})"
+            exit 1
+          fi
 
       - name: Install Qt 6 tools
         run: |
@@ -35,3 +45,26 @@ jobs:
           name: EVDashboard-${{ github.sha }}
           path: dist/EVDashboard.gx-app
           if-no-files-found: error
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/')
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - name: Download built GX app
+        uses: actions/download-artifact@v4
+        with:
+          name: EVDashboard-${{ github.sha }}
+
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" EVDashboard.gx-app \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "EV Dashboard $GITHUB_REF_NAME" \
+            --generate-notes \
+            --verify-tag
