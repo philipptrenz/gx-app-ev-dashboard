@@ -2,6 +2,8 @@
 
 A general-purpose, read-only electric vehicle page for Victron GX devices running Venus OS GUI v2. It displays the EV data already available on the GX via the VRM vehicle integration or Node-RED.
 
+![EV Dashboard on a GX device](docs/screenshot.png)
+
 ## Features
 
 - Battery state of charge, range, charge target, AC power, estimated charging time, odometer and battery capacity.
