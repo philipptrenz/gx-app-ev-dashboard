@@ -2,7 +2,7 @@
   "SchemaVersion": "1.0",
   "AppId": "EVDashboard",
   "AppName": "EV Dashboard",
-  "Version": "0.2.0",
+  "Version": "0.3.0",
   "MinVenusOs": "3.90-beta21",
   "Description": "Read-only electric vehicle dashboard using VRM and Node-RED EV integration.",
   "Company": "Personal GX Apps",
