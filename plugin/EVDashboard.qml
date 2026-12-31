@@ -162,13 +162,20 @@ PluginPage {
     Item {
         id: frame
         visible: !root.portraitLayout
-        width: dashboard.width
-        height: dashboard.height + (vehicles.count > 1 ? 46 : 0)
+        // Fit the design height to the page and stretch the width, so the content spans the page
+        // like Overview and Settings do. Margins match gui-v2's page_content_horizontalMargin.
+        readonly property real designHeight: 394 + (vehicles.count > 1 ? 46 : 0)
+        readonly property real fitScale: Math.max(0.01, root.height / designHeight)
+        readonly property real pageMargin: (root.width >= 1000 ? 40 : 24) / fitScale
+        readonly property real gap: 12
+        readonly property real innerWidth: width - 2 * pageMargin
+        width: root.width / fitScale
+        height: designHeight
         anchors.centerIn: parent
-        scale: Math.min(root.width / width, root.height / height)
+        scale: fitScale
 
         VehicleTabs {
-            x: 12; y: 3; width: parent.width - 24; height: 39
+            x: frame.pageMargin; y: 3; width: frame.innerWidth; height: 39
             visible: vehicles.count > 1
             model: vehicles
             selectedVehicleIndex: root.vehicleIndex
@@ -179,7 +186,7 @@ PluginPage {
         id: dashboard
         x: 0
         y: vehicles.count > 1 ? 46 : 0
-        width: 800
+        width: frame.width
         height: 394
         Rectangle {
             anchors.fill: parent
@@ -189,8 +196,8 @@ PluginPage {
         // Separate vehicle stage and battery information, rather than copying the OEM layout.
         Rectangle {
             id: stage
-            x: 12; y: 10
-            width: 440
+            x: frame.pageMargin; y: 10
+            width: Math.round((frame.innerWidth - frame.gap) * 0.576)
             height: 250
             radius: 15
             gradient: Gradient {
@@ -242,9 +249,9 @@ PluginPage {
         Rectangle {
             id: batteryPanel
             readonly property int contentOffset: root.showTimeToTarget ? 0 : 28
-            x: 464
+            x: stage.x + stage.width + frame.gap
             y: 10
-            width: 324
+            width: frame.innerWidth - stage.width - frame.gap
             height: 250
             radius: 15
             color: PluginPalette.color_background_primary
@@ -317,31 +324,33 @@ PluginPage {
             }
         }
 
+        readonly property real tileWidth: root.showTimeToTarget
+            ? (frame.innerWidth - 2 * frame.gap) / 3 : (frame.innerWidth - frame.gap) / 2
         MetricTile {
-            x: 12; y: 272
-            width: root.showTimeToTarget ? 250 : 381; height: 90
+            x: frame.pageMargin; y: 272
+            width: dashboard.tileWidth; height: 90
             label: "Range"; reading: root.metric(root.remainingKm, 0, "km"); detail: "Reported"
         }
         MetricTile {
             visible: root.showTimeToTarget
-            x: 275
+            x: frame.pageMargin + dashboard.tileWidth + frame.gap
             y: 272
-            width: 250; height: 90
+            width: dashboard.tileWidth; height: 90
             label: "AC power"
             reading: root.metric(root.powerWatts / 1000, 1, "kW")
             detail: "Vehicle"
         }
         MetricTile {
-            x: root.showTimeToTarget ? 538 : 407
+            x: frame.pageMargin + (root.showTimeToTarget ? 2 : 1) * (dashboard.tileWidth + frame.gap)
             y: 272
-            width: root.showTimeToTarget ? 250 : 381; height: 90
+            width: dashboard.tileWidth; height: 90
             label: "Odometer"
             reading: root.odometerText()
             detail: isFinite(root.capacityKwh) ? root.capacityKwh.toFixed(0) + " kWh battery" : "Vehicle distance"
         }
         PluginLabel {
-            x: 16; y: 374
-            width: parent.width - 28
+            x: frame.pageMargin + 4; y: 374
+            width: frame.innerWidth - 8
             text: (root.stale ? "Last known data  ·  " : "") + root.freshnessText()
             color: root.stale ? PluginPalette.color_warning : root.subtle
             fontSize: 12

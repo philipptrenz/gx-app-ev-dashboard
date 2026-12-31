@@ -7,7 +7,7 @@ Item {
     required property var evModel
     signal vehiclePicked(int index)
 
-    readonly property real sideMargin: Math.max(10, Math.min(24, width * 0.04))
+    readonly property real sideMargin: 16
     readonly property real cardGap: 12
     readonly property color secondaryText: PluginPalette.color_font_secondary
 
