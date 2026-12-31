@@ -20,7 +20,7 @@ Item {
     VehicleTabs {
         id: phoneTabs
         x: phone.sideMargin
-        y: 3
+        y: visible ? 3 : 0
         width: Math.max(0, phone.width - 2 * phone.sideMargin)
         height: visible ? 48 : 0
         visible: phone.evModel.count > 1
@@ -39,7 +39,7 @@ Item {
         anchors.bottom: parent.bottom
         clip: true
         contentWidth: width
-        contentHeight: stack.implicitHeight + 20
+        contentHeight: stack.implicitHeight
         flickableDirection: Flickable.VerticalFlick
         boundsBehavior: Flickable.StopAtBounds
         interactive: contentHeight > height
@@ -47,7 +47,6 @@ Item {
         Column {
             id: stack
             x: phone.sideMargin
-            y: 7
             width: Math.max(0, scroller.width - 2 * phone.sideMargin)
             spacing: phone.cardGap
 
@@ -209,9 +208,9 @@ Item {
 
             Item {
                 width: stack.width
-                height: 34
+                height: 38
                 PluginLabel {
-                    x: 5; y: 6; width: parent.width - 8
+                    x: 5; y: 0; width: parent.width - 8
                     color: phone.ev.stale ? PluginPalette.color_warning : phone.secondaryText
                     text: (phone.ev.stale ? "Last known data · " : "") + phone.ev.freshnessText()
                     fontSize: 13

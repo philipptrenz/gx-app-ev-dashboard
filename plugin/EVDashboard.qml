@@ -164,7 +164,7 @@ PluginPage {
         visible: !root.portraitLayout
         // Fit the design height to the page and stretch the width, so the content spans the page
         // like Overview and Settings do. Margins match gui-v2's page_content_horizontalMargin.
-        readonly property real designHeight: 394 + (vehicles.count > 1 ? 46 : 0)
+        readonly property real designHeight: 392 + (vehicles.count > 1 ? 50 : 0)
         readonly property real fitScale: Math.max(0.01, root.height / designHeight)
         readonly property real pageMargin: (root.width >= 1000 ? 40 : 24) / fitScale
         readonly property real gap: 12
@@ -175,7 +175,7 @@ PluginPage {
         scale: fitScale
 
         VehicleTabs {
-            x: frame.pageMargin; y: 3; width: frame.innerWidth; height: 39
+            x: frame.pageMargin; y: 0; width: frame.innerWidth; height: 39
             visible: vehicles.count > 1
             model: vehicles
             selectedVehicleIndex: root.vehicleIndex
@@ -185,9 +185,9 @@ PluginPage {
     Item {
         id: dashboard
         x: 0
-        y: vehicles.count > 1 ? 46 : 0
+        y: vehicles.count > 1 ? 50 : 0
         width: frame.width
-        height: 394
+        height: 392
         Rectangle {
             anchors.fill: parent
             color: PluginPalette.color_background_page
@@ -196,7 +196,7 @@ PluginPage {
         // Separate vehicle stage and battery information, rather than copying the OEM layout.
         Rectangle {
             id: stage
-            x: frame.pageMargin; y: 10
+            x: frame.pageMargin; y: 0
             width: Math.round((frame.innerWidth - frame.gap) * 0.576)
             height: 250
             radius: 15
@@ -250,7 +250,7 @@ PluginPage {
             id: batteryPanel
             readonly property int contentOffset: root.showTimeToTarget ? 0 : 28
             x: stage.x + stage.width + frame.gap
-            y: 10
+            y: 0
             width: frame.innerWidth - stage.width - frame.gap
             height: 250
             radius: 15
@@ -327,14 +327,14 @@ PluginPage {
         readonly property real tileWidth: root.showTimeToTarget
             ? (frame.innerWidth - 2 * frame.gap) / 3 : (frame.innerWidth - frame.gap) / 2
         MetricTile {
-            x: frame.pageMargin; y: 272
+            x: frame.pageMargin; y: 262
             width: dashboard.tileWidth; height: 90
             label: "Range"; reading: root.metric(root.remainingKm, 0, "km"); detail: "Reported"
         }
         MetricTile {
             visible: root.showTimeToTarget
             x: frame.pageMargin + dashboard.tileWidth + frame.gap
-            y: 272
+            y: 262
             width: dashboard.tileWidth; height: 90
             label: "AC power"
             reading: root.metric(root.powerWatts / 1000, 1, "kW")
@@ -342,14 +342,14 @@ PluginPage {
         }
         MetricTile {
             x: frame.pageMargin + (root.showTimeToTarget ? 2 : 1) * (dashboard.tileWidth + frame.gap)
-            y: 272
+            y: 262
             width: dashboard.tileWidth; height: 90
             label: "Odometer"
             reading: root.odometerText()
             detail: isFinite(root.capacityKwh) ? root.capacityKwh.toFixed(0) + " kWh battery" : "Vehicle distance"
         }
         PluginLabel {
-            x: frame.pageMargin + 4; y: 374
+            x: frame.pageMargin + 4; y: 362
             width: frame.innerWidth - 8
             text: (root.stale ? "Last known data  ·  " : "") + root.freshnessText()
             color: root.stale ? PluginPalette.color_warning : root.subtle
